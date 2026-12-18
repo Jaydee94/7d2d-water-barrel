@@ -13,7 +13,7 @@ using UnityEngine;
 ///   2. Checks whether the Dew Collector's output slot contains an item.
 ///   3. If it does, scans a <see cref="SearchRadius"/>-block cube for either:
 ///        a) a block named "automatedWaterBarrel", or
-///        b) any <see cref="TileEntityLootContainer"/> whose block has the
+///        b) any <see cref="TEFeatureStorage"/> whose block has the
 ///           property tag "WaterStorage".
 ///   4. If a valid container with free space is found, the water item is moved
 ///      into the container and the Dew Collector's output slot is cleared so
@@ -97,7 +97,7 @@ public static class DewCollectorToWaterBarrelPatch
             // ----------------------------------------------------------------
             // 4. Find a nearby storage container
             // ----------------------------------------------------------------
-            TileEntityLootContainer? storage = FindNearbyStorage(world, pos);
+            TEFeatureStorage? storage = FindNearbyStorage(world, pos);
             if (storage == null)
                 return;
 
@@ -292,7 +292,7 @@ public static class DewCollectorToWaterBarrelPatch
     /// Returns the first container found that also has at least one free slot,
     /// or <c>null</c> if none is found.
     /// </summary>
-    private static TileEntityLootContainer? FindNearbyStorage(World world, Vector3i origin)
+    private static TEFeatureStorage? FindNearbyStorage(World world, Vector3i origin)
     {
         for (int dx = -SearchRadius; dx <= SearchRadius; dx++)
         {
@@ -326,8 +326,9 @@ public static class DewCollectorToWaterBarrelPatch
                     // all official and community mods because tile entities do not depend on
                     // that index for retrieval — it is used only for multi-colour chunk splits
                     // which are not present in vanilla worlds.
-                    TileEntityLootContainer? te =
-                        world.GetTileEntity(0, checkPos) as TileEntityLootContainer;
+                    // V3.5: Kisten sind TileEntityComposite, der Inhalt liegt im Storage-Feature.
+                    TEFeatureStorage? te =
+                        (world.GetTileEntity(checkPos) as TileEntityComposite)?.GetFeature<TEFeatureStorage>();
 
                     if (te != null && HasFreeSlot(te))
                         return te;
@@ -354,12 +355,12 @@ public static class DewCollectorToWaterBarrelPatch
 
     /// <summary>Returns <c>true</c> if the container has at least one empty or
     /// partially-fillable slot for the same item type.</summary>
-    private static bool HasFreeSlot(TileEntityLootContainer container)
+    private static bool HasFreeSlot(TEFeatureStorage container)
     {
-        if (container.items == null)
+        if (container.ItemGrid?.items == null)
             return false;
 
-        foreach (ItemStack slot in container.items)
+        foreach (ItemStack slot in container.ItemGrid?.items)
         {
             if (slot.IsEmpty())
                 return true;
@@ -374,9 +375,9 @@ public static class DewCollectorToWaterBarrelPatch
     /// occurs (the Dew Collector clears the slot on full transfer only).
     /// Returns <c>true</c> when the entire stack was transferred.
     /// </summary>
-    private static bool TryTransferItem(ref ItemStack source, TileEntityLootContainer container)
+    private static bool TryTransferItem(ref ItemStack source, TEFeatureStorage container)
     {
-        ItemStack[] slots = container.items;
+        ItemStack[] slots = container.ItemGrid?.items;
         if (slots == null)
             return false;
 

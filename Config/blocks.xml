@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configs>
-    <!-- Test boost: shorten Dew Collector production cycle for faster local iteration. -->
-    <set xpath="/blocks/block[@name='cntDewCollector']/property[@name='MinConvertTime']/@value">1200</set>
-    <set xpath="/blocks/block[@name='cntDewCollector']/property[@name='MaxConvertTime']/@value">2400</set>
-
     <append xpath="/blocks">
         <block name="automatedWaterBarrel">
             <!-- Reuse a valid vanilla loot-container base available in this game version. -->

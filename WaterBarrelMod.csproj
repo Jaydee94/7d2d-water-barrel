@@ -12,7 +12,7 @@
 
     <AssemblyName>AutomatedWaterBarrel</AssemblyName>
     <RootNamespace>AutomatedWaterBarrel</RootNamespace>
-    <TargetFramework>net472</TargetFramework>
+    <TargetFramework>net48</TargetFramework>
     <Nullable>enable</Nullable>
     <LangVersion>10</LangVersion>
 
